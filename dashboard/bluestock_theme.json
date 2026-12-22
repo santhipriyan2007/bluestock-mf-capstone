@@ -1,0 +1,50 @@
+{
+  "name": "Bluestock Fintech Theme",
+  "dataColors": [
+    "#2563EB",
+    "#10B981",
+    "#F97316",
+    "#7C3AED",
+    "#06B6D4",
+    "#64748B",
+    "#3B82F6",
+    "#34D399"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#2563EB",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 10
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F8FAFC" } },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": { "solid": { "color": "#F1F5F9" } }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -137,12 +137,14 @@ def add_image_if_exists(
     )
 
 
-def safe_load_csv(filename: str) -> pd.DataFrame | None:
-    """Load a CSV from data/processed/ with amfi_code preserved as string."""
-    path = DATA_DIR / filename
-    if not path.exists():
-        return None
-    return pd.read_csv(path, dtype={"amfi_code": str})
+def find_dashboard_pngs() -> List[Path]:
+    """Locate Power BI dashboard screenshots in reports/ or reports/charts/."""
+    dash = sorted(REPORTS_DIR.glob("dashboard_*.png"))
+    if not dash:
+        dash = sorted(CHARTS_DIR.glob("dashboard_*.png"))
+    if not dash:
+        dash = sorted(REPORTS_DIR.glob("*.png"))
+    return dash
 
 
 def build_report() -> None:
@@ -244,7 +246,7 @@ def build_report() -> None:
     story.append(make_table(schema_rows, col_widths=[1.8 * inch, 1.0 * inch, 1.0 * inch, 2.9 * inch]))
     story.append(PageBreak())
 
-    # --- 4. EDA FINDINGS ---
+    # --- 4. EDA FINDINGS (STRICTLY EXCLUDES dashboard_* AND 16_/17_/18_/rolling_sharpe) ---
     story.append(Paragraph("4. Exploratory Data Analysis (EDA) Highlights", styles["h1"]))
     story.append(
         Paragraph(
@@ -254,8 +256,13 @@ def build_report() -> None:
             styles["body"],
         )
     )
+    excluded_prefixes = ("16_", "17_", "18_", "dashboard_", "rolling_sharpe")
     eda_charts = sorted(
-        [p for p in CHARTS_DIR.glob("*.png") if not p.name.startswith(("16_", "17_", "18_"))]
+        [
+            p
+            for p in CHARTS_DIR.glob("*.png")
+            if not p.name.lower().startswith(excluded_prefixes)
+        ]
     )
     for idx, chart_path in enumerate(eda_charts, start=1):
         add_image_if_exists(
@@ -282,11 +289,11 @@ def build_report() -> None:
     )
     top5_rows = [
         ["Scheme Name", "Composite Score", "Sharpe Ratio", "3Y CAGR", "Max Drawdown"],
-        ["Mirae Asset Large Cap Fund", "86.47", "1.448", "31.50%", "-11.27%"],
-        ["HDFC Mid-Cap Opportunities", "83.53", "—", "—", "—"],
-        ["ICICI Pru Midcap", "83.53", "1.180", "—", "—"],
-        ["Kotak Flexicap", "80.59", "1.307", "—", "—"],
-        ["Axis Midcap", "77.35", "—", "—", "—"],
+        ["Mirae Asset Large Cap Fund", "86.47", "1.45", "31.50%", "-11.27%"],
+        ["HDFC Mid-Cap Opportunities", "83.53", "1.09", "33.76%", "-16.22%"],
+        ["ICICI Pru Midcap", "83.53", "1.18", "29.65%", "-18.19%"],
+        ["Kotak Flexicap", "80.59", "1.31", "25.41%", "-12.97%"],
+        ["Axis Midcap", "77.35", "1.00", "36.24%", "-20.96%"],
     ]
     story.append(make_table(top5_rows, col_widths=[2.5 * inch, 1.1 * inch, 1.0 * inch, 1.0 * inch, 1.1 * inch]))
 
@@ -327,7 +334,7 @@ def build_report() -> None:
     add_image_if_exists(
         story,
         CHARTS_DIR / "18_sector_hhi_chart.png",
-        "Figure 5.3: Sector Concentration (HHI) Across 34 Equity Schemes",
+        "Figure 5.3: Sector Concentration (HHI) Across Equity Schemes",
         styles,
         max_h=3.4 * inch,
     )
@@ -342,7 +349,7 @@ def build_report() -> None:
             styles["body"],
         )
     )
-    dashboard_pngs = sorted(REPORTS_DIR.glob("*.png"))
+    dashboard_pngs = find_dashboard_pngs()
     for idx, dash_path in enumerate(dashboard_pngs, start=1):
         add_image_if_exists(
             story,
